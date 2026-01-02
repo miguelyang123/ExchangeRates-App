@@ -16,7 +16,12 @@ export default {
       ],
       symbolBtnList: ["÷", "×", "+", "-"],
       nowIsOutturn: false,
-      isFocused: false
+      isFocused: false,
+      accordionText: {
+        isOpen: false,
+        open: "隱藏計算機",
+        close: "使用計算機",
+      },
     };
   },
   methods: {
@@ -24,6 +29,27 @@ export default {
       this.numData = numStr;
       this.formulaData = [numStr];
       this.nowIsOutturn = false;
+    },
+    onClickAccordion(){
+        const accordionBox = document.querySelector('.accordion-box');
+        const container = document.querySelector('.container');
+        const icon = accordionBox.querySelector('i');
+
+        if(!this.accordionText.isOpen){
+            // open：use scrollHeight to set height
+            container.style.height = container.scrollHeight + 'px';
+            icon.classList.remove('fa-angle-down');
+            icon.classList.add('fa-angle-up');
+            this.accordionText.isOpen = true;
+        } else {
+            // 收起：設置為 0px
+            container.style.height = '0px';
+            icon.classList.remove('fa-angle-up');
+            icon.classList.add('fa-angle-down');
+            this.accordionText.isOpen = false;
+        }
+        // accordionText.isOpen save cookies
+        document.cookie = `accordionIsOpen=${this.accordionText.isOpen}; path=/; max-age=31536000`; // save for 1 year
     },
     onClickNum(event) {
       const { name } = event.target;
@@ -386,13 +412,47 @@ export default {
     // click Element is in div has id='calculatorBox'
     this.isFocused = calculatorBox.contains(clickedElement)
     },
+    getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    },
+    initAccordionState() {
+      const savedState = this.getCookie('accordionIsOpen');
+      const container = document.querySelector('.container');
+      const icon = document.querySelector('.accordion-box i');
+      
+      if (savedState !== null) {
+        this.accordionText.isOpen = savedState === 'true';
+      }
+      
+      // set container height and icon based on saved state
+      if (this.accordionText.isOpen) {
+        container.style.height = container.scrollHeight + 'px';
+        if (icon) {
+          icon.classList.remove('fa-angle-down');
+          icon.classList.add('fa-angle-up');
+        }
+      } else {
+        container.style.height = '0px';
+        if (icon) {
+          icon.classList.remove('fa-angle-up');
+          icon.classList.add('fa-angle-down');
+        }
+      }
+    },
   },
   mounted() {
     document.addEventListener("click", this.setClickIsCalculatorBox);
 
     // Listen keyboard event
     document.addEventListener("keydown", this.onKeydown);
-
+    
+    // initialize accordion state from cookies
+    this.$nextTick(() => {
+      this.initAccordionState();
+    });
   },
 };
 </script>
@@ -400,71 +460,77 @@ export default {
 <template>
   <div
     id="calculatorBox"
-    class="h-full lg:my-5 m-6"  
+    class="h-full lg:my-5 m-6"
   >
-  <div class="container">
-    <div class="show-input-area">
-      <p class="formula">{{ formulaData.join(" ") }}</p>
-      <p class="input-num">{{ numData }}</p>
-    </div>
-    <!-- All Button Area -->
-    <div class="keyboard-area">
-      <div class="change-num-area">
-        <!-- num area -->
-        <div class="btn-num-area">
-          <div class="row1" v-for="(rowList, i) in numBtnList" :key="i">
+  <!-- Accordion component -->
+   <div class="accordion-box" @click="onClickAccordion">
+    <p>{{ accordionText.isOpen ? accordionText.open : accordionText.close }}</p>
+     <i class="fa-solid fa-angle-down"></i>
+   </div>
+
+    <div class="container">
+      <div class="show-input-area">
+        <p class="formula">{{ formulaData.join(" ") }}</p>
+        <p class="input-num">{{ numData }}</p>
+      </div>
+      <!-- All Button Area -->
+      <div class="keyboard-area">
+        <div class="change-num-area">
+          <!-- num area -->
+          <div class="btn-num-area">
+            <div class="row1" v-for="(rowList, i) in numBtnList" :key="i">
+              <button
+                class="num-btn"
+                type="button"
+                v-for="(numStr, i) in rowList"
+                :key="i"
+                :name="numStr"
+                :id="'Num' + numStr"
+                @click="onClickNum"
+              >
+                {{ numStr }}
+              </button>
+            </div>
+          </div>
+          <!-- symbol area -->
+          <div class="btn-symbol-area">
             <button
-              class="num-btn"
+              class="symbol-btn"
               type="button"
-              v-for="(numStr, i) in rowList"
+              v-for="(symbol, i) in symbolBtnList"
               :key="i"
-              :name="numStr"
-              :id="'Num' + numStr"
-              @click="onClickNum"
+              :name="symbol"
+              :id="symbol"
+              @click="onClickFormula"
             >
-              {{ numStr }}
+              {{ symbol }}
             </button>
           </div>
         </div>
-        <!-- symbol area -->
-        <div class="btn-symbol-area">
+        <!-- control area -->
+        <div class="control-area">
+          <button class="ac-btn" type="button" @click="onClickAc" id="ac">
+            AC
+          </button>
           <button
-            class="symbol-btn"
+            class="delete-btn"
             type="button"
-            v-for="(symbol, i) in symbolBtnList"
-            :key="i"
-            :name="symbol"
-            :id="symbol"
-            @click="onClickFormula"
+            @click="onClickDelete"
+            id="delete"
           >
-            {{ symbol }}
+            <i class="fa-solid fa-delete-left"></i>
+          </button>
+          <button
+            class="amount-btn"
+            type="button"
+            @click="onClickAmount"
+            id="amount"
+          >
+            =
           </button>
         </div>
       </div>
-      <!-- control area -->
-      <div class="control-area">
-        <button class="ac-btn" type="button" @click="onClickAc" id="ac">
-          AC
-        </button>
-        <button
-          class="delete-btn"
-          type="button"
-          @click="onClickDelete"
-          id="delete"
-        >
-          <i class="fa-solid fa-delete-left"></i>
-        </button>
-        <button
-          class="amount-btn"
-          type="button"
-          @click="onClickAmount"
-          id="amount"
-        >
-          =
-        </button>
-      </div>
     </div>
-  </div>
   </div>
 </template>
 
@@ -480,11 +546,34 @@ $hover-color: #1b549e;
 $radius: 20px;
 $paddingSize: 10px;
 
+.accordion-box {
+    background-color: $bg-color;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 10px;
+
+    p {
+        color: $main-text-color;
+        font-size: 14px;
+        padding: 10px;
+    }
+    i {
+        color: $main-text-color;
+        font-size: 20px;
+        padding: 10px;
+    }
+}
+
 .container {
   background-color: $bg-color;
   border-radius: $radius;
   box-shadow: 1px 2px 8px 2px rgba(32, 27, 26, 0.596);
   width: 350px;
+  height: 0px;
+  overflow: hidden;
+  transition: height 0.3s ease;
 
   .show-input-area {
     background-color: $main-color;
