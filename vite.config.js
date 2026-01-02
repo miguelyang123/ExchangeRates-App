@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import VueDevTools from 'vite-plugin-vue-devtools';
 import { loadEnv } from 'vite';
 
 export default defineConfig(({ command, mode }) => {
@@ -9,6 +10,7 @@ export default defineConfig(({ command, mode }) => {
   return {
     plugins: [
       vue(),
+      VueDevTools(),
     ],
     define: {
       // 將讀取到的環境變量注入到代碼中。
