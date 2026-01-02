@@ -92,11 +92,11 @@ export default {
 
 <template>
   <div
-    class="h-full bg-[#2E3545] lg:my-5 m-6 rounded-3xl p-7 text-white md:block flex flex-col-reverse w-11/12 md:w-auto min-w-fit"
+    class="h-full bg-[#2E3545] lg:my-5 rounded-3xl p-7 text-white md:block flex flex-col-reverse w-11/12 md:w-auto min-w-fit"
   >
     <!-- input -->
     <div
-      class="flex flex-col md:flex-row justify-center items-center md:items-end my-10"
+      class="flex flex-col md:flex-row justify-center items-center md:items-end gl:my-10 my-2"
     >
       <!-- left -->
       <div class="md:w-56 w-full">
@@ -115,7 +115,7 @@ export default {
         />
       </div>
       <!-- switch button -->
-      <SwitchButton class="mx-5 my-8" @click="onSwitch" />
+      <SwitchButton class="mx-5 lg:my-8 my-5" @click="onSwitch" />
       <!-- right -->
       <div class="md:w-56 w-full">
         <InputNumComp
@@ -134,7 +134,7 @@ export default {
       </div>
     </div>
     <!-- Show -->
-    <div class="flex justify-center items-center md:mt-16 md:mb-10 mt-7">
+    <div class="flex justify-center items-center md:mt-16 md:mb-10 mt-2">
       <div>
         <p class="text-lg">
           {{ toInputValue ? toFixedNum(toInputValue) : "0" }}

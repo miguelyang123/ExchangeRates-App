@@ -153,7 +153,7 @@ export default {
 </script>
 
 <template>
-  <main class="h-[75%] flex justify-center flex-wrap p-7">
+  <main class="h-[75%] flex justify-center flex-wrap lg:p-7">
     <CalculatorBox @setCalculatorValueToFrom="setCalculatorValueToFrom"/>
 
     <!-- Exchange Input -->

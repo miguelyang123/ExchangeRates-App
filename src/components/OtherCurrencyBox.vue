@@ -31,7 +31,7 @@ export default {
 
 <template>
   <div
-    class="w-[18rem] bg-[#2E3545] lg:my-5 m-6 mb-20 rounded-3xl p-7 text-white relative"
+    class="w-[18rem] h-[100%] bg-[#2E3545] lg:my-5 m-6 mb-20 rounded-3xl p-7 text-white relative"
   >
     <button
       type="button"
